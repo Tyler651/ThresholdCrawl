@@ -1,0 +1,104 @@
+name: Sign release after Foundation approval
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: release-signing
+  cancel-in-progress: false
+jobs:
+  sign:
+    if: github.repository == 'Tyler651/ThresholdCrawl' && github.ref == 'refs/heads/main' && vars.SIGNPATH_ENABLED == 'true'
+    runs-on: windows-2022
+    environment: release-signing
+    timeout-minutes: 120
+    env:
+      SIGNPATH_EXPECTED_SUBJECT: ${{ vars.SIGNPATH_EXPECTED_SUBJECT }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - name: Require configured production signing
+        shell: powershell
+        env:
+          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+          SIGNPATH_ORGANIZATION_ID: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          SIGNPATH_PROJECT_SLUG: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          SIGNPATH_SIGNING_POLICY_SLUG: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+        run: |
+          foreach ($key in @('SIGNPATH_API_TOKEN','SIGNPATH_ORGANIZATION_ID','SIGNPATH_PROJECT_SLUG','SIGNPATH_SIGNING_POLICY_SLUG','SIGNPATH_EXPECTED_SUBJECT')) {
+            if (![Environment]::GetEnvironmentVariable($key)) { throw "Missing signing configuration: $key" }
+          }
+      - run: python -m pip install -r requirements-tests.txt
+      - name: Build native DLL from this commit and run fixtures
+        shell: powershell
+        run: ./scripts/build.ps1 -Phase Native
+      - name: Upload native signing input
+        id: native-input
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: native-signing-input
+          path: .build/native/ThresholdCrawlNative.dll
+          if-no-files-found: error
+      - name: Request approved native signature
+        uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: native
+          github-artifact-id: ${{ steps.native-input.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: .build/signed-native
+      - name: Verify signed native image before embedding it
+        shell: powershell
+        run: |
+          ./scripts/verify-signature.ps1 -File .build/signed-native/ThresholdCrawlNative.dll -ExpectedSubject $env:SIGNPATH_EXPECTED_SUBJECT
+          python scripts/verify_pe_identity.py .build/native/ThresholdCrawlNative.dll .build/signed-native/ThresholdCrawlNative.dll
+          if ($LASTEXITCODE) { throw 'Signed native image differs from the CI build.' }
+      - name: Build and test installer with the signed DLL
+        shell: powershell
+        run: |
+          ./scripts/build.ps1 -Phase Installer -NativeDll .build/signed-native/ThresholdCrawlNative.dll
+          Copy-Item -LiteralPath dist/ThresholdCrawl-Setup.exe -Destination .build/UnsignedSetup.exe
+      - name: Upload installer signing input
+        id: setup-input
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: setup-signing-input
+          path: dist/ThresholdCrawl-Setup.exe
+          if-no-files-found: error
+      - name: Request approved installer signature
+        uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: installer
+          github-artifact-id: ${{ steps.setup-input.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: .build/signed-setup
+      - name: Verify and package signed release
+        shell: powershell
+        run: |
+          ./scripts/verify-signature.ps1 -File .build/signed-setup/ThresholdCrawl-Setup.exe -ExpectedSubject $env:SIGNPATH_EXPECTED_SUBJECT
+          python scripts/verify_pe_identity.py .build/UnsignedSetup.exe .build/signed-setup/ThresholdCrawl-Setup.exe
+          if ($LASTEXITCODE) { throw 'Signed setup differs from the CI build.' }
+          Copy-Item -LiteralPath .build/signed-setup/ThresholdCrawl-Setup.exe -Destination dist/ThresholdCrawl-Setup.exe -Force
+          ./scripts/verify-package.ps1
+          python scripts/package_release.py --state signed
+          if ($LASTEXITCODE) { throw 'Signed release verification failed.' }
+      - name: Upload verified signed release for maintainer publication
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ThresholdCrawl-signed-${{ github.sha }}
+          path: dist/*
+          if-no-files-found: error

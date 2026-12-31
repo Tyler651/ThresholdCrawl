@@ -1,0 +1,56 @@
+[
+  {
+    "rva": "0x5f698fc",
+    "before": "f30f1183d8010000",
+    "kind": "duration",
+    "description": "Entry pose duration / 2.5"
+  },
+  {
+    "rva": "0x5f69914",
+    "before": "f30f118358020000",
+    "kind": "duration",
+    "description": "Transition eye/body blend duration / 2.5"
+  },
+  {
+    "rva": "0x5f699f4",
+    "before": "f30f103d7428b302",
+    "kind": "rate",
+    "description": "Entry and exit montage playback 2.5x"
+  },
+  {
+    "rva": "0x5f6b2a6",
+    "before": "f30f590d32992803",
+    "kind": "blend",
+    "description": "Prone pose convergence 3.5 -> 10"
+  },
+  {
+    "rva": "0x5f6978a",
+    "before": "e801f57efc",
+    "kind": "crawl",
+    "description": "Phase-preserving 140ms cubic crawl direction crossfade; 72/52 playback rate"
+  },
+  {
+    "rva": "0x5f6b8f1",
+    "before": "f30f590d0f2ec003f30f580d5309b302f30f2dd9d1fb81e3070000807d07ffcb83cbf8ffc383c30881e3070000807d07ffcb83cbf8ffc3",
+    "kind": "sector",
+    "description": "Eight directions with 5-degree boundary hysteresis"
+  },
+  {
+    "rva": "0x5f6b2f7",
+    "before": "f30f10833c010000",
+    "kind": "speed",
+    "description": "Prone speed setting multiplied by 72/52; existing positive console override retained"
+  },
+  {
+    "rva": "0x5f6ac23",
+    "before": "e808e97efc",
+    "kind": "stop",
+    "description": "Restore owned root-motion mode when leaving prone"
+  },
+  {
+    "rva": "0x5f6b3c4",
+    "before": "e8a7050000",
+    "kind": "view",
+    "description": "Capsule-anchored prone camera with native eye-wall clamp"
+  }
+]

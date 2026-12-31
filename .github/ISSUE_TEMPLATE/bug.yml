@@ -1,0 +1,21 @@
+name: Gameplay or installer problem
+description: Report a reproducible ThresholdCrawl issue
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Mod version and game build
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What happened and how to reproduce it
+      description: Include host/client role and companion mods. Do not upload game files, saves or credentials.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Relevant status or detection details
+      description: Review logs and clips for private information before sharing. For antivirus blocks include the exact detection name and file hash.
