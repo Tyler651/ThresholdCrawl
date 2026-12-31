@@ -16,7 +16,7 @@ Create artifact configurations with slugs `native` and `installer` using the two
 
 Create a GitHub Actions environment named `release-signing` restricted to main, with a required maintainer reviewer if the account/repository plan supports it. Set its signing token secret as `SIGNPATH_API_TOKEN`, with only submitter access to this project's approved policy. Never paste the token into issues, commits, application drafts or chat.
 
-Set repository/environment variables to the actual provider values:
+Set these as repository-level Actions variables (the enable flag is evaluated before the environment is loaded):
 
 | Variable | Meaning |
 | --- | --- |

@@ -8,6 +8,6 @@ This repository build adds consistent native version metadata, portable build sc
 
 Close the game before Install / Update or Remove mod. The installer updates the existing ThresholdCrawl folder and preserves companion mods/settings. Host and clients should use matching versions.
 
-**Unsigned:** no SignPath certificate or sponsorship is active. Windows/antivirus may block it. See the repository's [Code signing policy](CODE_SIGNING_POLICY.md) and verify SHA256SUMS against the release assets. A checksum does not establish publisher trust. Report the exact detection name rather than disabling antivirus.
+**Unsigned:** no SignPath certificate or sponsorship is active. Windows/antivirus may block it. See the repository's [Code signing policy](https://github.com/Tyler651/ThresholdCrawl/blob/main/docs/CODE_SIGNING_POLICY.md) and verify SHA256SUMS against the release assets. A checksum does not establish publisher trust. Report the exact detection name rather than disabling antivirus.
 
 Assets: standalone setup EXE, mod-only ZIP (requires the supported shared loader), native DLL, build manifest and SHA256SUMS. Build/source information is in the repository; no game assets or executable are included.
