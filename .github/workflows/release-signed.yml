@@ -43,6 +43,7 @@ jobs:
         with:
           name: native-signing-input
           path: .build/native/ThresholdCrawlNative.dll
+          include-hidden-files: true
           if-no-files-found: error
       - name: Request approved native signature
         uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3

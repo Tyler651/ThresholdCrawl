@@ -3,7 +3,7 @@ from pathlib import Path
 import argparse, hashlib, json, urllib.request, zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-SHARED = json.loads((ROOT / 'dependencies/ue4ss.json').read_text())
+SHARED = json.loads((ROOT / 'dependencies/ue4ss.json').read_text(encoding='utf-8'))
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()

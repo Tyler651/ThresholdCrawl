@@ -3,7 +3,7 @@ from pathlib import Path
 import sys
 
 from lupa.lua54 import LuaRuntime,LuaError
-source=(Path(__file__).resolve().parents[1]/'mod/Scripts/main.lua').read_text()
+source=(Path(__file__).resolve().parents[1]/'mod/Scripts/main.lua').read_text(encoding='utf-8')
 fixture='''
 logs={}; timers={}; applied=0; reports=0
 print=function(s) logs[#logs+1]=s end

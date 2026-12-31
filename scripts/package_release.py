@@ -22,7 +22,7 @@ def main():
     if not commit:
         result = subprocess.run(['git','rev-parse','HEAD'],cwd=ROOT,capture_output=True,text=True)
         commit = result.stdout.strip() if result.returncode == 0 else 'local-uncommitted'
-    manifest = {'project':'ThresholdCrawl','version':(ROOT/'VERSION').read_text().strip(),'source_commit':commit,'signature_state':args.state,'upstream':json.loads((ROOT/'dependencies/ue4ss.json').read_text()),'sha256':hashes}
+    manifest = {'project':'ThresholdCrawl','version':(ROOT/'VERSION').read_text(encoding='utf-8').strip(),'source_commit':commit,'signature_state':args.state,'upstream':json.loads((ROOT/'dependencies/ue4ss.json').read_text(encoding='utf-8')),'sha256':hashes}
     (dist/'build-manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
     hashes['build-manifest.json'] = hashlib.sha256((dist/'build-manifest.json').read_bytes()).hexdigest()
     (dist/'SHA256SUMS.txt').write_text(''.join(value+'  '+name+'\n' for name,value in sorted(hashes.items())))

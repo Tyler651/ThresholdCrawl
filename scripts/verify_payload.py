@@ -16,6 +16,6 @@ def check_payload(payload, native, lua, dep):
             raise ValueError('Packaged bootstrap differs from source.')
 
 if __name__ == '__main__':
-    dep = json.loads((ROOT / 'dependencies/ue4ss.json').read_text())
+    dep = json.loads((ROOT / 'dependencies/ue4ss.json').read_text(encoding='utf-8'))
     check_payload(ROOT / '.build/ThresholdCrawlPayload.zip', (ROOT / 'dist/ThresholdCrawlNative.dll').read_bytes(), (ROOT / 'mod/Scripts/main.lua').read_bytes(), dep)
     print('PASS exact payload whitelist, selected DLL/bootstrap and unchanged pinned upstream files.')
