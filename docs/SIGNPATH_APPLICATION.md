@@ -1,6 +1,6 @@
 # SignPath Foundation application draft — not submitted
 
-Apply through https://signpath.org/apply after the public repository, initial release and hosted CI run are available. Read https://signpath.org/terms. The Foundation requires verifiable reputation and may decline a new project; do not invent adoption, reviews or sponsorship. This is an application, not a guarantee of acceptance.
+The public repository, initial unsigned prerelease and first successful hosted CI run are now available. Apply through https://signpath.org/apply after reviewing this draft. Read https://signpath.org/terms. The Foundation requires verifiable reputation and may decline a new project; do not invent adoption, reviews or sponsorship. This is an application, not a guarantee of acceptance.
 
 ## Project fields
 
@@ -28,8 +28,10 @@ This is a new, solo-maintainer project with early maintainer/friend gameplay tes
 
 ## Evidence to fill in after publication
 
-- First successful hosted CI run: add the actual Actions run URL.
-- Initial public release: add its actual tag/release URL and final SHA256SUMS.
+- First successful hosted CI run: https://github.com/Tyler651/ThresholdCrawl/actions/runs/53016122467 (success, source commit 9c7330c914aa719c6911acf7ce404436a954e119).
+- Initial public unsigned prerelease: https://github.com/Tyler651/ThresholdCrawl/releases/tag/v0.3.1
+- Published artifact hashes: https://github.com/Tyler651/ThresholdCrawl/releases/download/v0.3.1/SHA256SUMS.txt
+- The release manifest records source commit 9c7330c914aa719c6911acf7ce404436a954e119 and explicitly identifies the artifacts as unsigned.
 - Public user reports: link only voluntarily published reports; do not publish private conversations or recordings without consent.
 - MFA: confirm actually enabled on GitHub and SignPath before claiming it.
 - SignPath/GitHub app permissions: confirm the approved repository only.
